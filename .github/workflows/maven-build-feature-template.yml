@@ -79,11 +79,22 @@ jobs:
               "id": "github-plugin-repo",
               "username": "${env.GITHUB_USERNAME}",
               "password": "${env.GITHUB_TOKEN}"
+            },
+            {
+              "id": "anaptecs-private",
+              "username": "${env.ANAPTECS_MVN_S3_READ_ACCESS_KEY}",
+              "password": "${env.ANAPTECS_MVN_S3_READ_SECRET_KEY}"
             }
           ]    
           
     - name: Build with Maven (Java ${{ matrix.java }})
-      run: mvn -Duser.country=DE -Duser.language=de -Duser.timezone="Europe/Berlin" -B clean install
+      # Maven Wrapper of the repository if present, e.g. for a newer Maven than the one of the runner
+      run: |
+        MVN=mvn; [ -x ./mvnw ] && MVN=./mvnw
+        $MVN -Duser.country=DE -Duser.language=de -Duser.timezone="Europe/Berlin" -B clean install
       env:
         GITHUB_USERNAME: x-access-token
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}      
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # Read key of the private Maven repository (S3), only available to the repositories it's shared with
+        ANAPTECS_MVN_S3_READ_ACCESS_KEY: ${{ secrets.ANAPTECS_MVN_S3_READ_ACCESS_KEY }}
+        ANAPTECS_MVN_S3_READ_SECRET_KEY: ${{ secrets.ANAPTECS_MVN_S3_READ_SECRET_KEY }}
